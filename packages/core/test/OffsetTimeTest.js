@@ -7,7 +7,8 @@ import { expect } from 'chai';
 
 import { ChronoField } from '../src/temporal/ChronoField';
 import { ChronoUnit } from '../src/temporal/ChronoUnit';
-import { DateTimeException,NullPointerException, UnsupportedTemporalTypeException } from '../src/errors';
+import { DateTimeException, DateTimeParseException, NullPointerException, UnsupportedTemporalTypeException } from '../src/errors';
+import { DateTimeFormatter } from '../src/format/DateTimeFormatter';
 import { IsoFields } from '../src/temporal/IsoFields';
 import { LocalDate } from '../src/LocalDate';
 import { LocalTime } from '../src/LocalTime';
@@ -15,6 +16,7 @@ import { OffsetDateTime } from '../src/OffsetDateTime';
 import { OffsetTime } from '../src/OffsetTime';
 import { TemporalField } from '../src/js-joda';
 import { TemporalUnit } from '../src/temporal/TemporalUnit';
+import { ZonedDateTime } from '../src/ZonedDateTime';
 import { ZoneOffset } from '../src/ZoneOffset';
 
 import { createTemporalQuery } from '../src/temporal/TemporalQuery';
@@ -27,6 +29,23 @@ describe('js-joda OffsetTime', () => {
             const odt = OffsetDateTime.of(LocalDate.of(2008, 6, 30), LocalTime.of(11, 30), ZoneOffset.ofHours(1));
             const ot = OffsetTime.from(odt);
             expect(ot).to.eql(OffsetTime.parse('11:30+01:00'));
+        });
+
+        it('should use the offset of a ZonedDateTime with a region', () => {
+            const zdt = ZonedDateTime.parse('2008-06-30T11:30+01:00[UTC+01:00]');
+            expect(OffsetTime.from(zdt)).to.eql(OffsetTime.parse('11:30+01:00'));
+        });
+
+        it('should accept an offset parsed as zone ID', () => {
+            const formatter = DateTimeFormatter.ofPattern('HH:mm VV');
+            expect(OffsetTime.parse('11:30 +01:00', formatter)).to.eql(OffsetTime.parse('11:30+01:00'));
+        });
+
+        it('should throw if the temporal has a region but no offset', () => {
+            const formatter = DateTimeFormatter.ofPattern('HH:mm VV');
+            expect(() => {
+                OffsetTime.parse('11:30 UTC+01:00', formatter);
+            }).to.throw(DateTimeParseException);
         });
 
         it('should throw if illegal type given given', () => {

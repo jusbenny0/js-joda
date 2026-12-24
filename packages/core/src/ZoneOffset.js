@@ -135,6 +135,31 @@ export class ZoneOffset extends ZoneId {
 
     //-----------------------------------------------------------------------
     /**
+     * Obtains an instance of {@link ZoneOffset} from a temporal object.
+     *
+     * The conversion uses the {@link TemporalQueries#offset} query and falls back to
+     * the zone ID if that is an offset. A region-based zone is never returned.
+     *
+     * @param {!TemporalAccessor} temporal - the temporal object to convert, not null
+     * @return {ZoneOffset} the zone offset, not null
+     * @throws DateTimeException if unable to convert to a {@link ZoneOffset}
+     */
+    static from(temporal) {
+        requireNonNull(temporal, 'temporal');
+        const offset = temporal.query(TemporalQueries.offset());
+        if (offset == null) {
+            // a parsed zone ID may itself be an offset, e.g. pattern 'VV' with '+02:00'
+            const zone = temporal.query(TemporalQueries.zoneId());
+            if (zone instanceof ZoneOffset) {
+                return zone;
+            }
+            throw new DateTimeException(`Unable to obtain ZoneOffset from TemporalAccessor: ${
+                temporal}, type ${temporal.constructor != null ? temporal.constructor.name : ''}`);
+        }
+        return offset;
+    }
+
+    /**
      * Obtains an instance of {@link ZoneOffset} using the ID.
      *
      * This method parses the string ID of a {@link ZoneOffset} to

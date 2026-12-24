@@ -2058,6 +2058,7 @@ export class ZoneOffset extends ZoneId implements TemporalAdjuster {
     static MIN: ZoneOffset;
     static MAX: ZoneOffset;
 
+    static from(temporal: TemporalAccessor): ZoneOffset;
     static of(offsetId: string): ZoneOffset;
     static ofHours(hours: number): ZoneOffset;
     static ofHoursMinutes(hours: number, minutes: number): ZoneOffset;

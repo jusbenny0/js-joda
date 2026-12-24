@@ -49,6 +49,12 @@ describe('js-joda OffsetDateTime', () => {
             expect(odt).to.be.an.instanceOf(OffsetDateTime);
         });
 
+        it('should resolve the offset of a parsed region', () => {
+            const formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm'['VV']'");
+            const odt = OffsetDateTime.parse('2008-06-30 11:30[UTC+01:00]', formatter);
+            expect(odt).to.eql(OffsetDateTime.parse('2008-06-30T11:30+01:00'));
+        });
+
         it('should throw if failed to obtain OffsetDateTime TemporarlAccessor', () => {
             expect(() => {
                 OffsetDateTime.from('fail !!');
